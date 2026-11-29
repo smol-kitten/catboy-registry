@@ -12,7 +12,7 @@ IMPORTS
         FROM CATBOY-SMI;
 
 catboyHostMIB MODULE-IDENTITY
-    LAST-UPDATED "202610070000Z"
+    LAST-UPDATED "202611290000Z"
     ORGANIZATION "catboy.systems"
     CONTACT-INFO "Marc Schneider, hostmaster@catboy.systems"
     DESCRIPTION  "Security and health facts of a host running catboy-agent,
@@ -41,6 +41,12 @@ catboyHostMIB MODULE-IDENTITY
 
                  This module has no notifications: alerting is done by the
                  poller from the derived objects (catboyHostDerived)."
+    REVISION     "202611290000Z"
+    DESCRIPTION  "New subtree catboyHostDocker (catboyHostObjects 12): docker
+                 disk use from the docker engine's /system/df, at most once
+                 an hour. It is not a hostsec collector and has no row in
+                 catboyHostCollTable. New catboyHostDockerGroup and
+                 catboyHostComplianceV3. No published object changes."
     REVISION     "202610070000Z"
     DESCRIPTION  "Published objects never change meaning. The 202610020000Z
                  description changes of catboyHostSysctlScore,
@@ -84,6 +90,9 @@ catboyHostDns      OBJECT IDENTIFIER ::= { catboyHostObjects 8 }
 catboyHostSshd     OBJECT IDENTIFIER ::= { catboyHostObjects 9 }
 catboyHostPressure OBJECT IDENTIFIER ::= { catboyHostObjects 10 }
 catboyHostDerived  OBJECT IDENTIFIER ::= { catboyHostObjects 11 }
+-- catboyHostDocker (12) is not a collector: it has no row in
+-- catboyHostCollTable, and collector index 11 is not assigned by it.
+catboyHostDocker   OBJECT IDENTIFIER ::= { catboyHostObjects 12 }
 
 -- Collector status
 
@@ -1376,6 +1385,79 @@ catboyHostReasonAge OBJECT-TYPE
                  from the first-seen time the agent keeps."
     ::= { catboyHostReasonEntry 4 }
 
+-- Docker disk use (catboyHostDocker). The agent asks the docker engine for
+-- GET /system/df at most once an hour, because that call walks every image
+-- layer and container file system and can take many seconds. Sizes are in
+-- MiB (2^20 bytes), rounded down. While catboyHostDockerAvailable is
+-- false(2), and before the first successful call, every size and
+-- catboyHostDockerDfAge is 4294967295.
+
+catboyHostDockerAvailable OBJECT-TYPE
+    SYNTAX      TruthValue
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "true(1) if the most recent /system/df call succeeded;
+                 false(2) if the host has no docker engine, the engine did
+                 not answer, or the call failed. After a failed call the
+                 sizes keep the values of the last successful call and
+                 catboyHostDockerDfAge keeps growing, so a poller can tell
+                 old values from current ones."
+    ::= { catboyHostDocker 1 }
+
+catboyHostDockerImagesMiB OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "MiB"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Disk use of all images: the LayersSize field of
+                 /system/df, which counts each layer once even when images
+                 share it. 4294967295 while unknown."
+    ::= { catboyHostDocker 2 }
+
+catboyHostDockerDanglingMiB OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "MiB"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Disk use of dangling images (images without a tag, as
+                 docker image prune removes them) that no container uses:
+                 the sum of Size minus SharedSize over those images, so
+                 layers shared with other images are not counted.
+                 4294967295 while unknown."
+    ::= { catboyHostDocker 3 }
+
+catboyHostDockerBuildCacheMiB OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "MiB"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Disk use of the build cache: the sum of Size over the
+                 BuildCache records of /system/df that are not shared with
+                 an image (Shared is false). 4294967295 while unknown."
+    ::= { catboyHostDocker 4 }
+
+catboyHostDockerContainersRwMiB OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "MiB"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Disk use of the writable layers of all containers, also
+                 stopped ones: the sum of SizeRw over the Containers records
+                 of /system/df. Volumes are not counted. 4294967295 while
+                 unknown."
+    ::= { catboyHostDocker 5 }
+
+catboyHostDockerDfAge OBJECT-TYPE
+    SYNTAX      Unsigned32
+    UNITS       "seconds"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Seconds from the last successful /system/df call to the
+                 moment the agent answers the request. Normally below 3600;
+                 a larger value means the recent calls failed. 4294967295
+                 before the first successful call."
+    ::= { catboyHostDocker 6 }
+
 -- Conformance
 
 catboyHostGroups      OBJECT IDENTIFIER ::= { catboyHostConformance 1 }
@@ -1526,5 +1608,27 @@ catboyHostComplianceV2 MODULE-COMPLIANCE
                            catboyHostSshdGroup, catboyHostPressureGroup,
                            catboyHostDerivedGroup }
     ::= { catboyHostCompliances 2 }
+
+catboyHostDockerGroup OBJECT-GROUP
+    OBJECTS { catboyHostDockerAvailable, catboyHostDockerImagesMiB,
+              catboyHostDockerDanglingMiB, catboyHostDockerBuildCacheMiB,
+              catboyHostDockerContainersRwMiB, catboyHostDockerDfAge }
+    STATUS  current
+    DESCRIPTION "Docker disk use from /system/df."
+    ::= { catboyHostGroups 13 }
+
+catboyHostComplianceV3 MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION "As catboyHostComplianceV2, plus the docker disk use objects.
+                 A host without a docker engine still serves them, with
+                 catboyHostDockerAvailable false(2) and the unknown values."
+    MODULE
+        MANDATORY-GROUPS { catboyHostCollGroup, catboyHostFirewallGroup,
+                           catboyHostAptGroup, catboyHostRebootGroup,
+                           catboyHostSysctlV2Group, catboyHostJournalGroup,
+                           catboyHostUnitsGroup, catboyHostDnsGroup,
+                           catboyHostSshdGroup, catboyHostPressureGroup,
+                           catboyHostDerivedGroup, catboyHostDockerGroup }
+    ::= { catboyHostCompliances 3 }
 
 END
