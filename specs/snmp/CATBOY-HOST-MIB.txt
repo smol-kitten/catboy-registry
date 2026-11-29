@@ -1388,9 +1388,10 @@ catboyHostReasonAge OBJECT-TYPE
 -- Docker disk use (catboyHostDocker). The agent asks the docker engine for
 -- GET /system/df at most once an hour, because that call walks every image
 -- layer and container file system and can take many seconds. Sizes are in
--- MiB (2^20 bytes), rounded down. While catboyHostDockerAvailable is
--- false(2), and before the first successful call, every size and
--- catboyHostDockerDfAge is 4294967295.
+-- MiB (2^20 bytes), rounded down. Before the first successful call since
+-- the agent started (always on a host without a docker engine) every size
+-- and catboyHostDockerDfAge is 4294967295. After a failed call they keep the
+-- values of the last successful call (see catboyHostDockerAvailable).
 
 catboyHostDockerAvailable OBJECT-TYPE
     SYNTAX      TruthValue
