@@ -1404,7 +1404,7 @@ catboyHostDockerAvailable OBJECT-TYPE
                  old values from current ones."
     ::= { catboyHostDocker 1 }
 
-catboyHostDockerImagesMiB OBJECT-TYPE
+catboyHostDockerImages OBJECT-TYPE
     SYNTAX      Gauge32
     UNITS       "MiB"
     MAX-ACCESS  read-only
@@ -1414,7 +1414,7 @@ catboyHostDockerImagesMiB OBJECT-TYPE
                  4294967295 before the first successful call."
     ::= { catboyHostDocker 2 }
 
-catboyHostDockerDanglingMiB OBJECT-TYPE
+catboyHostDockerDangling OBJECT-TYPE
     SYNTAX      Gauge32
     UNITS       "MiB"
     MAX-ACCESS  read-only
@@ -1426,7 +1426,7 @@ catboyHostDockerDanglingMiB OBJECT-TYPE
                  first successful call."
     ::= { catboyHostDocker 3 }
 
-catboyHostDockerBuildCacheMiB OBJECT-TYPE
+catboyHostDockerBuildCache OBJECT-TYPE
     SYNTAX      Gauge32
     UNITS       "MiB"
     MAX-ACCESS  read-only
@@ -1437,7 +1437,7 @@ catboyHostDockerBuildCacheMiB OBJECT-TYPE
                  successful call."
     ::= { catboyHostDocker 4 }
 
-catboyHostDockerContainersRwMiB OBJECT-TYPE
+catboyHostDockerContainersRw OBJECT-TYPE
     SYNTAX      Gauge32
     UNITS       "MiB"
     MAX-ACCESS  read-only
@@ -1611,9 +1611,9 @@ catboyHostComplianceV2 MODULE-COMPLIANCE
     ::= { catboyHostCompliances 2 }
 
 catboyHostDockerGroup OBJECT-GROUP
-    OBJECTS { catboyHostDockerAvailable, catboyHostDockerImagesMiB,
-              catboyHostDockerDanglingMiB, catboyHostDockerBuildCacheMiB,
-              catboyHostDockerContainersRwMiB, catboyHostDockerDfAge }
+    OBJECTS { catboyHostDockerAvailable, catboyHostDockerImages,
+              catboyHostDockerDangling, catboyHostDockerBuildCache,
+              catboyHostDockerContainersRw, catboyHostDockerDfAge }
     STATUS  current
     DESCRIPTION "Docker disk use from /system/df."
     ::= { catboyHostGroups 13 }
