@@ -9,6 +9,9 @@ web: []
 ---
 
 ### 2026-11-29
+- `1a5fb77` chore(docs): refresh indexes + wiki
+
+### 2026-11-29
 - `f197399` CATBOY-HOST-MIB 202611290000Z: catboyHostDocker (docker disk use from /system/df) (#17)
 - `84519d6` chore(docs): refresh indexes + wiki
 
@@ -118,4 +121,4 @@ web: []
 - `ca0bbb9` feat: registry skeleton — registry.yaml (pen: null, reserved arcs), schema, lint/immutability/gen tools, spec stubs, CI
 - `9bda492` Initial commit
 
-<!--last:f197399f036ff650c5ef047d18d1ef54a5045c8d-->
+<!--last:1a5fb7778c46a0cf1ab7179ed94f432a4f0a154b-->
