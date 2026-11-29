@@ -1410,9 +1410,9 @@ catboyHostDockerImagesMiB OBJECT-TYPE
     UNITS       "MiB"
     MAX-ACCESS  read-only
     STATUS      current
-    DESCRIPTION "Disk use of all images: the LayersSize field of
-                 /system/df, which counts each layer once even when images
-                 share it. 4294967295 while unknown."
+    DESCRIPTION "Disk use of all images: the LayersSize field of /system/df,
+                 which counts each layer once even when images share it.
+                 4294967295 before the first successful call."
     ::= { catboyHostDocker 2 }
 
 catboyHostDockerDanglingMiB OBJECT-TYPE
@@ -1420,11 +1420,11 @@ catboyHostDockerDanglingMiB OBJECT-TYPE
     UNITS       "MiB"
     MAX-ACCESS  read-only
     STATUS      current
-    DESCRIPTION "Disk use of dangling images (images without a tag, as
-                 docker image prune removes them) that no container uses:
-                 the sum of Size minus SharedSize over those images, so
-                 layers shared with other images are not counted.
-                 4294967295 while unknown."
+    DESCRIPTION "Disk use of dangling images (images without a tag, as docker
+                 image prune removes them) that no container uses: the sum of
+                 Size minus SharedSize over those images, so layers shared
+                 with other images are not counted. 4294967295 before the
+                 first successful call."
     ::= { catboyHostDocker 3 }
 
 catboyHostDockerBuildCacheMiB OBJECT-TYPE
@@ -1433,8 +1433,9 @@ catboyHostDockerBuildCacheMiB OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "Disk use of the build cache: the sum of Size over the
-                 BuildCache records of /system/df that are not shared with
-                 an image (Shared is false). 4294967295 while unknown."
+                 BuildCache records of /system/df that are not shared with an
+                 image (Shared is false). 4294967295 before the first
+                 successful call."
     ::= { catboyHostDocker 4 }
 
 catboyHostDockerContainersRwMiB OBJECT-TYPE
@@ -1444,8 +1445,8 @@ catboyHostDockerContainersRwMiB OBJECT-TYPE
     STATUS      current
     DESCRIPTION "Disk use of the writable layers of all containers, also
                  stopped ones: the sum of SizeRw over the Containers records
-                 of /system/df. Volumes are not counted. 4294967295 while
-                 unknown."
+                 of /system/df. Volumes are not counted. 4294967295 before the
+                 first successful call."
     ::= { catboyHostDocker 5 }
 
 catboyHostDockerDfAge OBJECT-TYPE
