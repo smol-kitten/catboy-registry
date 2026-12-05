@@ -8,6 +8,9 @@ related: []
 web: []
 ---
 
+### 2026-12-05
+- `838042c` chore(docs): refresh indexes + wiki
+
 ### 2026-12-04
 - `2d8c769` chore(docs): refresh indexes + wiki
 
@@ -133,4 +136,4 @@ web: []
 - `ca0bbb9` feat: registry skeleton — registry.yaml (pen: null, reserved arcs), schema, lint/immutability/gen tools, spec stubs, CI
 - `9bda492` Initial commit
 
-<!--last:2d8c76928cbcc55a82d6ccf428bbc2673f6766a6-->
+<!--last:838042c5702ff7f10caff59703215f3948d30d04-->
