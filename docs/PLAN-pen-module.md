@@ -201,9 +201,11 @@ starts only after Phase 1 is merged and the operator answers Q1.
 
 - For this planning PR: `python3 tools/lint.py --strict` reports 0 findings with the plan and the mockups tracked.
 - Measured 2026-12-08: the lint scans a tracked `docs/pen-tree.json`. A sample export with a bare
-  `1.4.2.1` gave 1 finding ("IPv4 address"). The same sample with `.1.4.2` gave none. So the
+  four-part relative OID (arcs 1, 4, 2 and 1 joined by dots, no leading dot) gave 1 finding
+  ("IPv4 address"). The same sample with `.1.4.2` gave none. So the
   existing lint gate covers the export, and the leading-dot rule is necessary. The lint does not
   flag a private repository URL. The field allowlist and Q4 handle that.
+- Note: the lint reads `git ls-files`. Run it after `git add`, or an untracked file is not scanned.
 - The three mockups open in a browser from the file system without network access.
 - For the later build: the exporter test passes. `docs/pen-tree.json` has 282 − 8 = 274 nodes at today's data. That is 35 arcs plus 247 MIB nodes (including the enterprise root), minus 8 shared OIDs: `.1`, `.1.4`, `.1.4.1`, `.1.4.2`, `.1.4.3`, `.1.4.5`, `.1.4.6`, `.1.4.99`. Measured with `smidump` and `registry.yaml`. Recount when the build starts.
 - For the later build: lookup of `1.3.6.1.4.1.66963.1.4.2.1.1` shows `catboyAgentEnrolmentId` with the breadcrumb `catboy-systems › snmp › snmp-agent-mib › catboyAgentObjects`.
