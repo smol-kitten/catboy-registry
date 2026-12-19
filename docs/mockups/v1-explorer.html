@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOCKUP v1 Explorer - PEN 66963</title>
+<!-- Static mockup for docs/PLAN-pen-module.md. No server, no external script.
+     Data: a hand-copied subset of registry.yaml and CATBOY-AGENT-MIB (public). -->
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --primary:#1e40af; --text:#334155; --muted:#64748b;
+          --border:#e2e8f0; --ok:#059669; --okbg:#ecfdf5; --warn:#d97706; --warnbg:#fffbeb; --radius:12px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:24px 16px 8px; max-width:1100px; margin:auto; }
+  h1 { margin:0; font-size:1.6rem; color:#0f172a; }
+  .sub { color:var(--muted); margin-top:4px; }
+  .mock { display:inline-block; background:var(--warnbg); color:var(--warn); border-radius:6px; padding:2px 8px; font-size:.8rem; }
+  .search { max-width:1100px; margin:12px auto; padding:0 16px; }
+  .search input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font:inherit; font-family:ui-monospace,monospace; }
+  main { max-width:1100px; margin:auto; padding:0 16px 32px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:16px; }
+  @media (max-width:760px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding-left:16px; }
+  ul.tree { padding-left:0; font-family:ui-monospace,monospace; font-size:.88rem; }
+  ul.tree li { margin:2px 0; }
+  details > summary { cursor:pointer; }
+  .n { color:var(--muted); }
+  .sel { background:#eff6ff; border-radius:4px; padding:0 4px; }
+  .st { font-family:system-ui,sans-serif; font-size:.72rem; border-radius:999px; padding:1px 7px; margin-left:4px; }
+  .active { background:var(--okbg); color:var(--ok); }
+  .reserved { background:#f1f5f9; color:var(--muted); }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 14px; margin:0; }
+  dt { color:var(--muted); } dd { margin:0; }
+  code { font-family:ui-monospace,monospace; overflow-wrap:anywhere; }
+  .crumb { font-size:.85rem; color:var(--muted); margin-bottom:8px; overflow-wrap:anywhere; }
+  footer { max-width:1100px; margin:auto; padding:0 16px 24px; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <span class="mock">MOCKUP - variant 1, explorer</span>
+  <h1>Private Enterprise Number 66963</h1>
+  <div class="sub">IANA PEN assigned 2026-09-25 to Marc Schneider · base <code>1.3.6.1.4.1.66963</code></div>
+</header>
+<div class="search"><input value="1.3.6.1.4.1.66963.1.4.2.1.1" aria-label="OID or name"></div>
+<main>
+  <section class="card" aria-label="OID tree">
+    <ul class="tree">
+      <li><details open><summary><span class="n">.1</span> catboy-systems <span class="st active">active</span></summary>
+        <ul>
+          <li><details><summary><span class="n">.1.1</span> certificate-policies <span class="st reserved">reserved</span></summary>
+            <ul><li><span class="n">.1.1.1</span> policy-services</li><li><span class="n">.1.1.2</span> policy-identity</li>
+                <li><span class="n">.1.1.3</span> policy-code-signing</li><li><span class="n">.1.1.4</span> policy-timestamping</li>
+                <li><span class="n">.1.1.99</span> policy-staging</li></ul></details></li>
+          <li><details><summary><span class="n">.1.2</span> x509-cms-extensions <span class="st reserved">reserved</span></summary>
+            <ul><li><span class="n">.1.2.1</span> x509-run-metadata</li><li><span class="n">.1.2.2</span> cms-run-metadata</li>
+                <li><span class="n">.1.2.3</span> x509-id-card</li></ul></details></li>
+          <li><span class="n">.1.3</span> syslog-sd-ids <span class="st reserved">reserved</span></li>
+          <li><details open><summary><span class="n">.1.4</span> snmp <span class="st reserved">reserved</span></summary>
+            <ul>
+              <li><span class="n">.1.4.1</span> snmp-sysobjectid-agent <span class="st active">active</span></li>
+              <li><details open><summary><span class="n">.1.4.2</span> snmp-agent-mib · CATBOY-AGENT-MIB <span class="st active">active</span></summary>
+                <ul>
+                  <li><details><summary><span class="n">.0</span> catboyAgentNotifications</summary>
+                    <ul><li><span class="n">.0.1</span> catboyAgentDiskFullNotification</li><li><span class="n">.0.2</span> catboyAgentBackupFailedNotification</li></ul></details></li>
+                  <li><details open><summary><span class="n">.1</span> catboyAgentObjects</summary>
+                    <ul>
+                      <li class="sel"><span class="n">.1</span> catboyAgentEnrolmentId</li>
+                      <li><span class="n">.2</span> catboyAgentEnrolState</li>
+                      <li><span class="n">.3</span> catboyAgentVersion</li>
+                      <li><span class="n">…</span> 11 more</li>
+                    </ul></details></li>
+                  <li><span class="n">.2</span> catboyAgentConformance</li>
+                </ul></details></li>
+              <li><span class="n">.1.4.3</span> snmp-pki-mib <span class="st active">active</span></li>
+              <li><span class="n">.1.4.4</span> snmp-waf-mib <span class="st reserved">reserved</span></li>
+              <li><span class="n">.1.4.5</span> snmp-fleet-mib <span class="st active">active</span></li>
+              <li><span class="n">.1.4.6</span> snmp-host-mib <span class="st active">active</span></li>
+              <li><span class="n">.1.4.99</span> snmp-experimental <span class="st reserved">reserved</span></li>
+            </ul></details></li>
+          <li><span class="n">.1.5</span> dhcp-vendor-options</li>
+          <li><span class="n">.1.6</span> uuid-namespace</li>
+          <li><span class="n">.1.7–.1.9</span> ldap, ipfix, radius</li>
+          <li><span class="n">.1.10</span> capabilities</li>
+          <li><span class="n">.1.11</span> software (4 products)</li>
+          <li><span class="n">.1.12</span> instances</li>
+          <li><span class="n">.1.13</span> state-versioning</li>
+        </ul></details></li>
+      <li><span class="n">.2</span> m-schneider-cc <span class="st reserved">reserved</span></li>
+      <li><span class="n">.9</span> scratch <span class="st active">active</span></li>
+    </ul>
+  </section>
+  <section class="card" aria-label="Node detail">
+    <div class="crumb">catboy-systems › snmp › snmp-agent-mib › catboyAgentObjects ›</div>
+    <h2 style="margin:0 0 12px;font-size:1.2rem">catboyAgentEnrolmentId</h2>
+    <dl>
+      <dt>OID</dt><dd><code>1.3.6.1.4.1.66963.1.4.2.1.1</code></dd>
+      <dt>Module</dt><dd>CATBOY-AGENT-MIB</dd>
+      <dt>Kind</dt><dd>scalar · read-only</dd>
+      <dt>Syntax</dt><dd><code>DisplayString (SIZE (0..20))</code></dd>
+      <dt>Description</dt><dd>The catboy-agent enrolment id (agent_id issued by the control plane at enrolment), as decimal digits. …</dd>
+      <dt>Spec</dt><dd><a href="#">specs/snmp/CATBOY-AGENT-MIB.txt</a></dd>
+      <dt>Link</dt><dd><code>/pen/.1.4.2.1.1</code> · <a href="#">.json</a></dd>
+    </dl>
+  </section>
+</main>
+<footer>Data as of catboy-registry commit 21552c0 (2026-12-08) · source: public repository smol-kitten/catboy-registry</footer>
+</body>
+</html>

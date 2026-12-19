@@ -1,0 +1,44 @@
+MOCKUP - variant 3, terminal view (curl sidecar). Static text, no server.
+Style follows the site's api/curl-ui.php boxes (60 columns default, ?cols=NN, ?plain).
+
+$ curl m-schneider.cc/pen/.1.4.2
+
+╔══════════════════════════════════════════════════════════╗
+║  PEN 66963 · snmp-agent-mib                     [active] ║
+╠══════════════════════════════════════════════════════════╣
+║  OID     1.3.6.1.4.1.66963.1.4.2                         ║
+║  Module  CATBOY-AGENT-MIB          since 2026-09-25      ║
+║  Path    catboy-systems › snmp › snmp-agent-mib          ║
+╟──────────────────────────────────────────────────────────╢
+║  CATBOY-AGENT-MIB module (catboy-agent AgentX subagent - ║
+║  enrolment id, health flags, managed services, traps)    ║
+╟──────────────────────────────────────────────────────────╢
+║  .0  catboyAgentNotifications       2 notifications      ║
+║  .1  catboyAgentObjects             13 scalars, 1 table  ║
+║  .2  catboyAgentConformance         4 groups, 2 compl.   ║
+╟──────────────────────────────────────────────────────────╢
+║  next: curl m-schneider.cc/pen/.1.4.2.1                  ║
+║  json: curl m-schneider.cc/pen/.1.4.2.json               ║
+╚══════════════════════════════════════════════════════════╝
+
+$ curl m-schneider.cc/pen
+
+╔══════════════════════════════════════════════════════════╗
+║  IANA Private Enterprise Number 66963                    ║
+║  Marc Schneider · assigned 2026-09-25                    ║
+╠══════════════════════════════════════════════════════════╣
+║  .1     catboy-systems             [active]              ║
+║  ├ .1.1   certificate-policies     [reserved]            ║
+║  ├ .1.2   x509-cms-extensions      [reserved]            ║
+║  ├ .1.3   syslog-sd-ids            [reserved]            ║
+║  ├ .1.4   snmp (5 MIB modules)     [reserved]            ║
+║  ├ .1.5   dhcp-vendor-options      [reserved]            ║
+║  ├ .1.6   uuid-namespace           [reserved]            ║
+║  ├ .1.10  capabilities             [reserved]            ║
+║  ├ .1.11  software (4 products)    [reserved]            ║
+║  ├ .1.12  instances                [reserved]            ║
+║  └ .1.13  state-versioning         [reserved]            ║
+║  .2     m-schneider-cc             [reserved]            ║
+╟──────────────────────────────────────────────────────────╢
+║  data: catboy-registry @ 21552c0 (2026-12-08)            ║
+╚══════════════════════════════════════════════════════════╝
