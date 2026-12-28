@@ -45,9 +45,12 @@ catboyHostMIB MODULE-IDENTITY
                  result of the agent's advisory check, as two counts, the
                  highest severity and a table of at most 16 advisories. It
                  is not a hostsec collector and has no row in
-                 catboyHostCollTable. New reason code trustAdvisory(12). New
-                 catboyHostAdvisoryGroup and catboyHostComplianceV4. No
-                 published object changes."
+                 catboyHostCollTable. New reason code trustAdvisory(12);
+                 the descriptions of catboyHostReasonSeverity and
+                 catboyHostReasonAge say what holds for it, and nothing
+                 changes for the codes 1..11. New catboyHostAdvisoryGroup
+                 and catboyHostComplianceV4. No other published object
+                 changes."
     REVISION     "202611290000Z"
     DESCRIPTION  "New subtree catboyHostDocker (catboyHostObjects 12): docker
                  disk use from the docker engine's /system/df, at most once
@@ -1363,8 +1366,7 @@ catboyHostReasonCode OBJECT-TYPE
                  code 11 instead); sysctlScoreLowV2(11)
                  catboyHostSysctlV2Score is below 60; trustAdvisory(12) a
                  trust store of the host chains a certificate that an
-                 advisory names as distrusted (catboy-agent
-                 internal/advisories; the advisories are in
+                 advisory names as distrusted (the advisories are in
                  catboyHostAdvisoryTable). Codes are never reused or
                  renumbered; new codes are added at the end, never above 16."
     ::= { catboyHostReasonEntry 1 }
@@ -1375,8 +1377,10 @@ catboyHostReasonSeverity OBJECT-TYPE
     STATUS      current
     DESCRIPTION "Severity of the reason, with the values of
                  catboyHostSeverity: high(3) for journalCrit, oomKill,
-                 diskFull and firewallMissing; medium(2) for every other
-                 code."
+                 diskFull and firewallMissing; for trustAdvisory high(3) if
+                 the highest severity among the advisories that raise it is
+                 high or critical, medium(2) otherwise; medium(2) for every
+                 other code."
     ::= { catboyHostReasonEntry 2 }
 
 catboyHostReasonDetail OBJECT-TYPE
@@ -1396,7 +1400,9 @@ catboyHostReasonAge OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "Seconds since the reason was first seen without a break,
-                 from the first-seen time the agent keeps."
+                 from the first-seen time the agent keeps. For trustAdvisory
+                 that is the time since the host was first seen exposed to
+                 an advisory that raises it."
     ::= { catboyHostReasonEntry 4 }
 
 -- Docker disk use (catboyHostDocker). The agent asks the docker engine for
@@ -1475,7 +1481,7 @@ catboyHostDockerDfAge OBJECT-TYPE
     ::= { catboyHostDocker 6 }
 
 -- Advisories (catboyHostAdvisory). The agent checks the host against its
--- list of advisories (catboy-agent internal/advisories) and decides for each
+-- list of advisories (the agent's advisory check) and decides for each
 -- advisory whether the host is exposed to it: true, false, or unknown when
 -- the check could not decide. Before the first completed check since the
 -- agent started the two counts and catboyHostAdvisoryCount are 4294967295,
