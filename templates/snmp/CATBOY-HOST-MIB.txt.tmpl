@@ -11,7 +11,7 @@ IMPORTS
         FROM CATBOY-SMI;
 
 catboyHostMIB MODULE-IDENTITY
-    LAST-UPDATED "202611290000Z"
+    LAST-UPDATED "202612280000Z"
     ORGANIZATION "catboy.systems"
     CONTACT-INFO "Marc Schneider, hostmaster@catboy.systems"
     DESCRIPTION  "Security and health facts of a host running catboy-agent,
@@ -40,6 +40,17 @@ catboyHostMIB MODULE-IDENTITY
 
                  This module has no notifications: alerting is done by the
                  poller from the derived objects (catboyHostDerived)."
+    REVISION     "202612280000Z"
+    DESCRIPTION  "New subtree catboyHostAdvisory (catboyHostObjects 13): the
+                 result of the agent's advisory check, as two counts, the
+                 highest severity and a table of at most 16 advisories. It
+                 is not a hostsec collector and has no row in
+                 catboyHostCollTable. New reason code trustAdvisory(12);
+                 the descriptions of catboyHostReasonSeverity and
+                 catboyHostReasonAge say what holds for it, and nothing
+                 changes for the codes 1..11. New catboyHostAdvisoryGroup
+                 and catboyHostComplianceV4. No other published object
+                 changes."
     REVISION     "202611290000Z"
     DESCRIPTION  "New subtree catboyHostDocker (catboyHostObjects 12): docker
                  disk use from the docker engine's /system/df, at most once
@@ -92,6 +103,9 @@ catboyHostDerived  OBJECT IDENTIFIER ::= { catboyHostObjects 11 }
 -- catboyHostDocker (12) is not a collector: it has no row in
 -- catboyHostCollTable, and collector index 11 is not assigned by it.
 catboyHostDocker   OBJECT IDENTIFIER ::= { catboyHostObjects 12 }
+-- catboyHostAdvisory (13) is not a collector either: it has no row in
+-- catboyHostCollTable, and collector index 12 is not assigned by it.
+catboyHostAdvisory OBJECT IDENTIFIER ::= { catboyHostObjects 13 }
 
 -- Collector status
 
@@ -1333,7 +1347,7 @@ catboyHostReasonCode OBJECT-TYPE
                           coredump(4), diskFull(5), securityOverdue(6),
                           firewallMissing(7), dnsFailures(8),
                           sshRootPassword(9), sysctlScoreLow(10),
-                          sysctlScoreLowV2(11) }
+                          sysctlScoreLowV2(11), trustAdvisory(12) }
     MAX-ACCESS  not-accessible
     STATUS      current
     DESCRIPTION "Row index: why intervention is needed. failedUnit(1) a unit
@@ -1350,8 +1364,11 @@ catboyHostReasonCode OBJECT-TYPE
                  is yes(1); sysctlScoreLow(10) catboyHostSysctlScore is below
                  60 (an agent that serves catboyHostSysctlV2Group reports
                  code 11 instead); sysctlScoreLowV2(11)
-                 catboyHostSysctlV2Score is below 60. Codes are never reused or renumbered; new codes are
-                 added at the end, never above 16."
+                 catboyHostSysctlV2Score is below 60; trustAdvisory(12) a
+                 trust store of the host chains a certificate that an
+                 advisory names as distrusted (the advisories are in
+                 catboyHostAdvisoryTable). Codes are never reused or
+                 renumbered; new codes are added at the end, never above 16."
     ::= { catboyHostReasonEntry 1 }
 
 catboyHostReasonSeverity OBJECT-TYPE
@@ -1360,8 +1377,10 @@ catboyHostReasonSeverity OBJECT-TYPE
     STATUS      current
     DESCRIPTION "Severity of the reason, with the values of
                  catboyHostSeverity: high(3) for journalCrit, oomKill,
-                 diskFull and firewallMissing; medium(2) for every other
-                 code."
+                 diskFull and firewallMissing; for trustAdvisory high(3) if
+                 the highest severity among the advisories that raise it is
+                 high or critical, medium(2) otherwise; medium(2) for every
+                 other code."
     ::= { catboyHostReasonEntry 2 }
 
 catboyHostReasonDetail OBJECT-TYPE
@@ -1381,7 +1400,9 @@ catboyHostReasonAge OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "Seconds since the reason was first seen without a break,
-                 from the first-seen time the agent keeps."
+                 from the first-seen time the agent keeps. For trustAdvisory
+                 that is the time since the host was first seen exposed to
+                 an advisory that raises it."
     ::= { catboyHostReasonEntry 4 }
 
 -- Docker disk use (catboyHostDocker). The agent asks the docker engine for
@@ -1458,6 +1479,120 @@ catboyHostDockerDfAge OBJECT-TYPE
                  a larger value means the recent calls failed. 4294967295
                  before the first successful call."
     ::= { catboyHostDocker 6 }
+
+-- Advisories (catboyHostAdvisory). The agent checks the host against its
+-- list of advisories (the agent's advisory check) and decides for each
+-- advisory whether the host is exposed to it: true, false, or unknown when
+-- the check could not decide. Before the first completed check since the
+-- agent started the two counts and catboyHostAdvisoryCount are 4294967295,
+-- catboyHostAdvisoryMaxSeverity is none(1) and the table has no rows. After
+-- a failed check the objects keep the values of the last completed check.
+
+catboyHostAdvisoryExposed OBJECT-TYPE
+    SYNTAX      Unsigned32
+    UNITS       "advisories"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Number of advisories the host is exposed to (the check
+                 answered true). The full number, also when it is greater
+                 than the number of rows in catboyHostAdvisoryTable.
+                 4294967295 before the first completed check."
+    ::= { catboyHostAdvisory 1 }
+
+catboyHostAdvisoryUnknown OBJECT-TYPE
+    SYNTAX      Unsigned32
+    UNITS       "advisories"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Number of advisories for which the check could not decide
+                 whether the host is exposed. The full number, also when it
+                 is greater than the number of rows in
+                 catboyHostAdvisoryTable. 4294967295 before the first
+                 completed check."
+    ::= { catboyHostAdvisory 2 }
+
+catboyHostAdvisoryMaxSeverity OBJECT-TYPE
+    SYNTAX      INTEGER { none(1), low(2), medium(3), high(4), critical(5) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "The highest severity among the advisories counted in
+                 catboyHostAdvisoryExposed; none(1) if that count is 0, and
+                 before the first completed check. Advisories that are not
+                 exposed or unknown do not count. This is the severity the
+                 advisory states; it has its own numbering and is not a
+                 catboyHostSeverity value."
+    ::= { catboyHostAdvisory 3 }
+
+catboyHostAdvisoryTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF CatboyHostAdvisoryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "The advisories the agent checked, sorted: exposed true(1)
+                 first, then unknown(3), then false(2); inside each of these
+                 the higher severity first; then by catboyHostAdvisoryId in
+                 octet order. At most 16 rows, the first 16 of that order;
+                 catboyHostAdvisoryCount holds the full count."
+    ::= { catboyHostAdvisory 4 }
+
+catboyHostAdvisoryEntry OBJECT-TYPE
+    SYNTAX      CatboyHostAdvisoryEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "One advisory."
+    INDEX       { catboyHostAdvisoryIndex }
+    ::= { catboyHostAdvisoryTable 1 }
+
+CatboyHostAdvisoryEntry ::= SEQUENCE {
+    catboyHostAdvisoryIndex      Unsigned32,
+    catboyHostAdvisoryId         OCTET STRING,
+    catboyHostAdvisorySeverity   INTEGER,
+    catboyHostAdvisoryRowExposed INTEGER
+}
+
+catboyHostAdvisoryIndex OBJECT-TYPE
+    SYNTAX      Unsigned32 (1..16)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "Row index: the position of the advisory in the sorted list.
+                 It changes when an advisory is added or removed or its
+                 result changes. Consumers key on catboyHostAdvisoryId."
+    ::= { catboyHostAdvisoryEntry 1 }
+
+catboyHostAdvisoryId OBJECT-TYPE
+    SYNTAX      OCTET STRING (SIZE (1..64))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Identifier of the advisory as the agent's advisory list
+                 names it, truncated to 64 octets."
+    ::= { catboyHostAdvisoryEntry 2 }
+
+catboyHostAdvisorySeverity OBJECT-TYPE
+    SYNTAX      INTEGER { low(2), medium(3), high(4), critical(5) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Severity the advisory states, with the values of
+                 catboyHostAdvisoryMaxSeverity."
+    ::= { catboyHostAdvisoryEntry 3 }
+
+catboyHostAdvisoryRowExposed OBJECT-TYPE
+    SYNTAX      INTEGER { true(1), false(2), unknown(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Whether the host is exposed to the advisory: true(1) and
+                 false(2) with the values of TruthValue; unknown(3) if the
+                 check could not decide."
+    ::= { catboyHostAdvisoryEntry 4 }
+
+catboyHostAdvisoryCount OBJECT-TYPE
+    SYNTAX      Unsigned32
+    UNITS       "advisories"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION "Number of advisories the agent checked, whatever the result:
+                 the full count for catboyHostAdvisoryTable, also when it is
+                 greater than 16. 4294967295 before the first completed
+                 check."
+    ::= { catboyHostAdvisory 5 }
 
 -- Conformance
 
@@ -1631,5 +1766,30 @@ catboyHostComplianceV3 MODULE-COMPLIANCE
                            catboyHostSshdGroup, catboyHostPressureGroup,
                            catboyHostDerivedGroup, catboyHostDockerGroup }
     ::= { catboyHostCompliances 3 }
+
+catboyHostAdvisoryGroup OBJECT-GROUP
+    OBJECTS { catboyHostAdvisoryExposed, catboyHostAdvisoryUnknown,
+              catboyHostAdvisoryMaxSeverity, catboyHostAdvisoryId,
+              catboyHostAdvisorySeverity, catboyHostAdvisoryRowExposed,
+              catboyHostAdvisoryCount }
+    STATUS  current
+    DESCRIPTION "Advisory counts, highest severity and the advisory table."
+    ::= { catboyHostGroups 14 }
+
+catboyHostComplianceV4 MODULE-COMPLIANCE
+    STATUS  current
+    DESCRIPTION "As catboyHostComplianceV3, plus the advisory objects. An
+                 agent without advisories to check still serves them, with
+                 the counts 0, catboyHostAdvisoryMaxSeverity none(1) and no
+                 rows."
+    MODULE
+        MANDATORY-GROUPS { catboyHostCollGroup, catboyHostFirewallGroup,
+                           catboyHostAptGroup, catboyHostRebootGroup,
+                           catboyHostSysctlV2Group, catboyHostJournalGroup,
+                           catboyHostUnitsGroup, catboyHostDnsGroup,
+                           catboyHostSshdGroup, catboyHostPressureGroup,
+                           catboyHostDerivedGroup, catboyHostDockerGroup,
+                           catboyHostAdvisoryGroup }
+    ::= { catboyHostCompliances 4 }
 
 END
