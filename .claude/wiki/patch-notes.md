@@ -8,6 +8,9 @@ related: []
 web: []
 ---
 
+### 2026-12-29
+- `b3dfa4f` chore(docs): refresh indexes + wiki
+
 ### 2026-12-28
 - `bd53f43` CATBOY-HOST-MIB: trustAdvisory severity follows the advisory; review text fixes
 - `1180e38` CATBOY-HOST-MIB 202612280000Z: catboyHostAdvisory, reason code trustAdvisory(12)
@@ -210,4 +213,4 @@ web: []
 - `ca0bbb9` feat: registry skeleton — registry.yaml (pen: null, reserved arcs), schema, lint/immutability/gen tools, spec stubs, CI
 - `9bda492` Initial commit
 
-<!--last:7efe30225facdfeb2545114facb15e15a1cfca61-->
+<!--last:b3dfa4f78c75dd58eb4d5f0c46f9cfe97738a6c8-->
